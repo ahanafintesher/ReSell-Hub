@@ -156,7 +156,7 @@ export default function DashboardSidebar({ initialUser }) {
         {/* User Card */}
         <div className="mt-4 flex items-center gap-3 rounded-2xl bg-slate-50/80 dark:bg-slate-900/60 p-2.5 border border-slate-200/60 dark:border-slate-800">
           <Avatar color="default" className="h-9 w-9 shrink-0">
-            <Avatar.Image src={user?.image} alt={user?.name} />
+            <Avatar.Image src={user?.image || undefined} alt={user?.name || "User"} />
             <Avatar.Fallback className="bg-emerald-600 text-white font-bold text-xs">
               {user?.name?.charAt(0).toUpperCase() || "U"}
             </Avatar.Fallback>

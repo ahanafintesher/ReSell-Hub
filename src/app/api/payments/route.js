@@ -8,10 +8,23 @@ import { stripe } from '@/lib/stripe';
 export async function POST(request) {
   try {
     const headersList = await headers();
-    const origin =
+    let refererOrigin = null;
+    const referer = headersList.get('referer');
+    if (referer) {
+      try {
+        refererOrigin = new URL(referer).origin;
+      } catch {
+        refererOrigin = null;
+      }
+    }
+
+    const origin = (
       headersList.get('origin') ||
-      headersList.get('referer')?.replace(/\/[^/]*$/, '') ||
-      'http://localhost:3000';
+      refererOrigin ||
+      request.nextUrl?.origin ||
+      process.env.BETTER_AUTH_URL?.trim() ||
+      'http://localhost:3000'
+    ).replace(/\/$/, '');
 
     const userSession = await auth.api.getSession({
       headers: headersList,
@@ -69,6 +82,9 @@ export async function POST(request) {
     try {
       const backendRes = await serverFetch('/api/create-checkout-session', {
         method: 'POST',
+        headers: {
+          Origin: origin,
+        },
         body: JSON.stringify({ productId }),
       });
 

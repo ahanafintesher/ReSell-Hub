@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ShoppingBag, PlusCircle, Sparkles, ShieldCheck } from "lucide-react";
+import { ShoppingBag, Sparkles, ShieldCheck } from "lucide-react";
 
 export default function CallToAction() {
   return (
@@ -49,7 +49,7 @@ export default function CallToAction() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.3 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4"
+              className="flex items-center justify-center pt-4"
             >
               <motion.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
                 <Link
@@ -58,16 +58,6 @@ export default function CallToAction() {
                 >
                   <ShoppingBag className="w-4 h-4" />
                   Explore Marketplace
-                </Link>
-              </motion.div>
-
-              <motion.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
-                <Link
-                  href="/dashboard/seller/products/add-products"
-                  className="w-full inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-emerald-950/40 hover:bg-emerald-950/60 text-white font-bold text-sm sm:text-base border border-white/20 transition backdrop-blur-md"
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  List Item for Sale
                 </Link>
               </motion.div>
             </motion.div>

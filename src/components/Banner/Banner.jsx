@@ -5,7 +5,6 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import {
   ShoppingBag,
-  PlusCircle,
   ArrowRight,
   ShieldCheck,
   RotateCcw,
@@ -64,8 +63,8 @@ export default function HeroBanner() {
               Buy and sell pre-owned electronics, audio gear, accessories, and home goods with confidence. Verified condition, transparent pricing, and zero landfill waste.
             </p>
 
-            {/* Primary & Secondary CTAs */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-1">
+            {/* Primary CTA */}
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start pt-1">
               <Link href="/products" className="w-full sm:w-auto">
                 <motion.button
                   whileHover={{ scale: 1.02, y: -2 }}
@@ -75,20 +74,6 @@ export default function HeroBanner() {
                   <ShoppingBag className="w-4 h-4" />
                   Explore Marketplace
                   <ArrowRight className="w-4 h-4" />
-                </motion.button>
-              </Link>
-
-              <Link
-                href="/dashboard/seller/products/add-products"
-                className="w-full sm:w-auto"
-              >
-                <motion.button
-                  whileHover={{ scale: 1.02, y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-sm sm:text-base shadow-xs transition-all cursor-pointer"
-                >
-                  <PlusCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  Start Selling
                 </motion.button>
               </Link>
             </div>

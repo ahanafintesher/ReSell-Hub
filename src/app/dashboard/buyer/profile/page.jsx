@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Avatar, Button, Card } from "@heroui/react";
 import {
   Camera,
@@ -18,13 +19,24 @@ import toast from "react-hot-toast";
 import { authClient } from "@/lib/auth-client";
 
 const ProfilePage = () => {
-  const { data: session, isPending } = authClient.useSession();
+  const router = useRouter();
+  const { data: session, isPending, refetch } = authClient.useSession();
   const user = session?.user;
 
   const fileInputRef = useRef(null);
 
   // Photo upload state
   const [isUploading, setIsUploading] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [uploadError, setUploadError] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
 
   // Profile edit state
   const [isEditing, setIsEditing] = useState(false);
@@ -55,7 +67,7 @@ const ProfilePage = () => {
     });
 
     const result = await res.json();
-    if (!result.success) {
+    if (!res.ok || !result.success || !result.data?.display_url) {
       throw new Error(result.error?.message || "Image upload failed");
     }
 
@@ -64,17 +76,32 @@ const ProfilePage = () => {
 
   const handleImageChange = async (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    // Reset input value immediately so selecting the same file again still triggers onChange
+    e.target.value = "";
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select a valid image file");
+    if (!file || isUploading) return;
+
+    setUploadError("");
+
+    if (!file.type || !file.type.startsWith("image/")) {
+      const msg = "Please select a valid image file";
+      setUploadError(msg);
+      toast.error(msg);
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image size must be less than 5MB");
+      const msg = "Image size must be less than 5MB";
+      setUploadError(msg);
+      toast.error(msg);
       return;
     }
+
+    const localPreview = URL.createObjectURL(file);
+    setPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return localPreview;
+    });
 
     try {
       setIsUploading(true);
@@ -82,7 +109,7 @@ const ProfilePage = () => {
       // Upload image to ImgBB
       const imageUrl = await uploadImageToImgbb(file);
 
-      // Persist update via Better Auth
+      // Persist update via Better Auth profile update API
       const { error } = await authClient.updateUser({
         image: imageUrl,
       });
@@ -91,10 +118,18 @@ const ProfilePage = () => {
         throw new Error(error.message || "Failed to update profile image");
       }
 
+      if (typeof refetch === "function") {
+        await refetch();
+      }
+      router.refresh();
+      setPreviewUrl(null);
       toast.success("Profile image updated successfully");
     } catch (error) {
       console.error("Profile image upload error:", error);
-      toast.error(error.message || "Failed to update profile image");
+      const errMsg = error.message || "Failed to update profile image";
+      setUploadError(errMsg);
+      setPreviewUrl(null);
+      toast.error(errMsg);
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -219,10 +254,12 @@ const ProfilePage = () => {
           <div className="flex flex-col items-center gap-4 sm:flex-row">
             {/* Avatar */}
             <div className="relative">
-              <Avatar
-                className="size-24 border-4 border-white text-2xl shadow-md"
-                src={user.image || undefined}
-              >
+              <Avatar className="size-24 border-4 border-white text-2xl shadow-md">
+                <Avatar.Image
+                  src={previewUrl || user.image || undefined}
+                  alt={user.name || "Profile photo"}
+                  className="object-cover"
+                />
                 <Avatar.Fallback className="bg-white text-green-700 font-bold">
                   {user.name?.charAt(0)?.toUpperCase() || "U"}
                 </Avatar.Fallback>
@@ -237,13 +274,18 @@ const ProfilePage = () => {
                 aria-label="Change profile image"
                 title="Change profile photo"
               >
-                <Camera size={16} />
+                {isUploading ? (
+                  <Loader2 size={15} className="animate-spin" />
+                ) : (
+                  <Camera size={16} />
+                )}
               </button>
 
               <input
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
+                disabled={isUploading}
                 onChange={handleImageChange}
                 className="hidden"
               />
@@ -275,6 +317,11 @@ const ProfilePage = () => {
               {isUploading && (
                 <p className="mt-2 text-xs font-medium text-white animate-pulse">
                   Uploading image to cloud storage...
+                </p>
+              )}
+              {uploadError && !isUploading && (
+                <p className="mt-2 text-xs font-medium text-rose-100 bg-rose-900/40 rounded-lg px-2.5 py-1 inline-block">
+                  {uploadError}
                 </p>
               )}
             </div>

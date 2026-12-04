@@ -114,7 +114,7 @@ function UserMenu({ user }) {
         aria-label="User menu"
       >
         <Avatar className="w-7 h-7 shrink-0">
-          <Avatar.Image alt={user?.name || "User"} src={user?.image || ""} />
+          <Avatar.Image alt={user?.name || "User"} src={user?.image || undefined} />
           <Avatar.Fallback className="text-xs font-semibold bg-emerald-600 text-white">
             {user?.name?.charAt(0)?.toUpperCase() || "U"}
           </Avatar.Fallback>
@@ -293,7 +293,7 @@ export default function Navbar() {
             <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Avatar className="w-8 h-8">
-                  <Avatar.Image src={user?.image} alt={user?.name || "User"} />
+                  <Avatar.Image src={user?.image || undefined} alt={user?.name || "User"} />
                   <Avatar.Fallback className="bg-emerald-600 text-white text-xs font-bold">
                     {user?.name?.charAt(0)?.toUpperCase() || "U"}
                   </Avatar.Fallback>

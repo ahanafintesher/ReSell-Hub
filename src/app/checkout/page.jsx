@@ -25,7 +25,7 @@ function CheckoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: session, isPending: sessionLoading } = useSession();
-  const { items: cartItems, isLoaded: cartLoaded, clearCart } = useCart();
+  const { items: cartItems, isLoaded: cartLoaded } = useCart();
 
   const directProductId = searchParams.get("productId");
   const queryQuantity = Math.max(1, parseInt(searchParams.get("quantity"), 10) || 1);
@@ -222,10 +222,6 @@ function CheckoutContent() {
       }
 
       if (data.url) {
-        // Clear cart if checking out cart items
-        if (!directProduct) {
-          clearCart();
-        }
         window.location.href = data.url;
       } else {
         throw new Error("No payment checkout URL returned by server");

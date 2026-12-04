@@ -8,5 +8,5 @@ export default async function DashboardPaymentSuccessRedirect({ searchParams }) 
     redirect(`/success/payment-success?session_id=${encodeURIComponent(sessionId)}`);
   }
 
-  redirect("/dashboard/buyer/orders");
+  redirect("/success/payment-success");
 }

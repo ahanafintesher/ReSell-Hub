@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Form,
   Fieldset,
@@ -13,19 +13,31 @@ import {
   ListBox,
   Button,
 } from "@heroui/react";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, ImagePlus, X, Loader2 } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import { createProduct } from "@/lib/actions/product";
 import { getAllCategories } from "@/lib/actions/categories";
 import toast from "react-hot-toast";
 
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+
 export default function AddProductPage() {
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [image, setImage] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const fileInputRef = useRef(null);
   const [categories, setCategories] = useState([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [categoriesError, setCategoriesError] = useState(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
 
   const fetchCategories = async () => {
     setCategoriesLoading(true);
@@ -77,12 +89,16 @@ export default function AddProductPage() {
   const sellerName = data?.user?.name || "N/A";
 //   console.log("Seller Info:", sellerInfo);
 const uploadImageToImgbb = async (imageFile) => {
-  const formData = new FormData();
+  const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+  if (!apiKey) {
+    throw new Error("ImgBB API key is not configured.");
+  }
 
+  const formData = new FormData();
   formData.append("image", imageFile);
 
   const res = await fetch(
-    `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
+    `https://api.imgbb.com/1/upload?key=${apiKey}`,
     {
       method: "POST",
       body: formData,
@@ -91,31 +107,80 @@ const uploadImageToImgbb = async (imageFile) => {
 
   const result = await res.json();
 
-  if (!result.success) {
-    throw new Error("Image upload failed");
+  if (!res.ok || !result.success) {
+    throw new Error(result.error?.message || "Image upload failed");
   }
 
   return result.data.display_url;
 };
 
+const handleImageChange = (e) => {
+  const file = e.target.files?.[0];
+  // Always clear native input value so re-selecting the same file triggers onChange
+  e.target.value = "";
+
+  if (!file) return;
+
+  if (!file.type || !file.type.startsWith("image/")) {
+    const msg = "Please select a valid image file (PNG, JPG, WEBP, GIF).";
+    setErrors((prev) => ({ ...prev, image: msg }));
+    toast.error(msg);
+    return;
+  }
+
+  if (file.size > MAX_IMAGE_SIZE_BYTES) {
+    const msg = "Image size must be less than 5MB";
+    setErrors((prev) => ({ ...prev, image: msg }));
+    toast.error(msg);
+    return;
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  setImage(file);
+  setPreviewUrl((prevUrl) => {
+    if (prevUrl) URL.revokeObjectURL(prevUrl);
+    return objectUrl;
+  });
+  setErrors((prev) => {
+    if (!prev.image) return prev;
+    const next = { ...prev };
+    delete next.image;
+    return next;
+  });
+};
+
+const handleClearImage = () => {
+  setImage(null);
+  setPreviewUrl((prevUrl) => {
+    if (prevUrl) URL.revokeObjectURL(prevUrl);
+    return null;
+  });
+  if (fileInputRef.current) {
+    fileInputRef.current.value = "";
+  }
+};
+
 
  const handleSubmit = async (e) => {
   e.preventDefault();
+  if (isLoading) return;
 
-  const formData = new FormData(e.currentTarget);
+  const formElement = e.currentTarget;
+  const formData = new FormData(formElement);
   const data = Object.fromEntries(formData.entries());
+  const selectedImage = image;
 
   const newErrors = {};
 
-  if (!image) {
+  if (!selectedImage) {
     newErrors.image = "Product image is required";
   }
 
-  if (!data.title) {
+  if (!data.title || !String(data.title).trim()) {
     newErrors.title = "Product title is required";
   }
 
-  if (!data.description) {
+  if (!data.description || !String(data.description).trim()) {
     newErrors.description = "Description is required";
   }
 
@@ -142,18 +207,15 @@ const uploadImageToImgbb = async (imageFile) => {
 
   setErrors({});
   setIsLoading(true);
-  console.log("Form Data:", data);
-console.log("Selected Image:", image);
 
   try {
     // Upload image to imgbb
-    const imageUrl = await uploadImageToImgbb(image);
-    console.log("Image URL:", imageUrl);
+    const imageUrl = await uploadImageToImgbb(selectedImage);
 
     // Create product object with initial pending status
     const productData = {
-      title: data.title,
-      description: data.description,
+      title: String(data.title).trim(),
+      description: String(data.description).trim(),
       category: data.category,
       condition: data.condition,
       price: Number(data.price),
@@ -170,17 +232,17 @@ console.log("Selected Image:", image);
     const res = await createProduct(productData);
 
     if (res.insertedId) {
-      e.target.reset();
-      setImage(null);
+      formElement.reset();
+      handleClearImage();
 
       toast.success("Product submitted successfully! It is now pending admin approval before appearing publicly.");
     } else {
       console.error("Failed to create product:", res);
-      toast.error("Failed to create product");
+      toast.error(res?.message || "Failed to create product");
     }
   } catch (error) {
     console.error(error);
-    toast.error("Something went wrong");
+    toast.error(error.message || "Something went wrong");
   } finally {
     setIsLoading(false);
   }
@@ -238,22 +300,72 @@ console.log("Selected Image:", image);
               Product Information
             </legend>
 
-            {/* Product Image */}
-            <TextField
-              name="image"
-              className="flex flex-col gap-2 w-full"
-            >
-              <Label className="text-gray-700 text-sm font-medium">
+            {/* Product Image (native file input outside TextField to avoid React Aria string value interference) */}
+            <div className="flex flex-col gap-2 w-full">
+              <label
+                htmlFor="product-image-input"
+                className="text-gray-700 text-sm font-medium"
+              >
                 Product Image
-              </Label>
+              </label>
 
-              <Input
+              <input
+                ref={fileInputRef}
+                id="product-image-input"
+                name="image"
                 type="file"
                 accept="image/*"
-                className={inputClass}
-                onChange={(e) => setImage(e.target.files[0])}
+                onChange={handleImageChange}
+                className={`w-full bg-white border rounded-lg py-2.5 px-3 text-sm text-gray-900 outline-none transition-all file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer ${
+                  errors.image
+                    ? "border-rose-500"
+                    : "border-gray-300 hover:border-gray-400 focus:border-black"
+                }`}
               />
-            </TextField>
+
+              {previewUrl && image && (
+                <div className="mt-2 flex items-center gap-4 rounded-xl border border-gray-200 bg-gray-50 p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={previewUrl}
+                    alt={image.name || "Selected product preview"}
+                    className="h-20 w-20 rounded-lg object-cover border border-gray-200 bg-white shrink-0"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-gray-900 truncate">
+                      {image.name}
+                    </p>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      {(image.size / 1024).toFixed(1)} KB
+                    </p>
+                    <div className="mt-2 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                      >
+                        <ImagePlus className="h-3.5 w-3.5" />
+                        Change Image
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleClearImage}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {errors.image && (
+                <p className="text-xs text-rose-600" role="alert">
+                  {errors.image}
+                </p>
+              )}
+            </div>
 
             {/* Product Title */}
             <TextField
@@ -414,6 +526,11 @@ console.log("Selected Image:", image);
                 </ListBox>
               </Select.Popover>
             </Select>
+            {errors.condition && (
+              <p className="text-xs text-rose-600 -mt-4" role="alert">
+                {errors.condition}
+              </p>
+            )}
 
             {/* Price & Stock */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -468,9 +585,17 @@ console.log("Selected Image:", image);
             <Button
               type="submit"
               color="primary"
+              isDisabled={isLoading}
               className="px-8 h-11 rounded-lg font-medium"
             >
-              Add Product
+              {isLoading ? (
+                <span className="inline-flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Uploading &amp; Submitting...
+                </span>
+              ) : (
+                "Add Product"
+              )}
             </Button>
           </div>
         </Form>
