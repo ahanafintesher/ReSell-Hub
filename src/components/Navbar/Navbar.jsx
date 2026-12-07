@@ -16,6 +16,7 @@ import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import NavLinks from "./Navlinks";
 import { authClient } from "@/lib/auth-client";
+import { getNavbarDropdownRoutes, resolveUserRole } from "@/lib/role-navigation";
 import { usePathname, useRouter } from "next/navigation";
 import ThemeToggle from "@/components/Theme/ThemeToggle";
 import { useCart } from "@/context/CartContext";
@@ -83,7 +84,7 @@ function UserMenu({ user }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  if (pathname.includes("dashboard") || pathname.startsWith("/account/blocked")) {
+  if (!user || pathname.includes("dashboard") || pathname.startsWith("/account/blocked")) {
     return null;
   }
 
@@ -100,12 +101,7 @@ function UserMenu({ user }) {
     }
   };
 
-  const dashboardHref =
-    user?.role === "admin"
-      ? "/dashboard/admin/overview"
-      : user?.role === "seller"
-      ? "/dashboard/seller/overview"
-      : "/dashboard/buyer/overview";
+  const routes = getNavbarDropdownRoutes(user);
 
   return (
     <Dropdown>
@@ -130,21 +126,21 @@ function UserMenu({ user }) {
       <Dropdown.Popover placement="bottom end" className="min-w-48 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl rounded-2xl p-1">
         <Dropdown.Menu onAction={handleAction}>
           <Dropdown.Item id="dashboard" textValue="Dashboard">
-            <Link href={dashboardHref} className="flex items-center gap-3 w-full">
+            <Link href={routes.dashboard} className="flex items-center gap-3 w-full">
               <Box className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <Label className="cursor-pointer font-medium">Dashboard ({user?.role || "user"})</Label>
+              <Label className="cursor-pointer font-medium">Dashboard ({routes.role || "user"})</Label>
             </Link>
           </Dropdown.Item>
 
           <Dropdown.Item id="profile" textValue="My Profile">
-            <Link href="/dashboard/buyer/profile" className="flex items-center gap-3 w-full">
+            <Link href={routes.profile} className="flex items-center gap-3 w-full">
               <Person className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
               <Label className="cursor-pointer">My Profile</Label>
             </Link>
           </Dropdown.Item>
 
           <Dropdown.Item id="settings" textValue="Settings">
-            <Link href="/dashboard/settings" className="flex items-center gap-3 w-full">
+            <Link href={routes.settings} className="flex items-center gap-3 w-full">
               <Gear className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
               <Label className="cursor-pointer">Settings</Label>
             </Link>
@@ -152,7 +148,7 @@ function UserMenu({ user }) {
 
           <Dropdown.Item id="orders" textValue="Orders">
             <Link
-              href={user?.role === "seller" ? "/dashboard/seller/orders" : "/dashboard/buyer/orders"}
+              href={routes.orders}
               className="flex items-center gap-3 w-full"
             >
               <Box className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
@@ -161,7 +157,7 @@ function UserMenu({ user }) {
           </Dropdown.Item>
 
           <Dropdown.Item id="cart" textValue="My Cart">
-            <Link href="/cart" className="flex items-center gap-3 w-full">
+            <Link href={routes.cart} className="flex items-center gap-3 w-full">
               <ShoppingCart className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
               <Label className="cursor-pointer">My Cart</Label>
             </Link>
@@ -231,7 +227,7 @@ export default function Navbar() {
           <ThemeToggle variant="compact" />
 
           {/* Auth State Slot: Clean skeleton during hydration, smooth render once known */}
-          {isPending ? (
+          {isPending && !isLoggedIn ? (
             <div className="flex items-center gap-2">
               <div className="w-16 h-8 rounded-full bg-slate-100 dark:bg-slate-800 animate-pulse hidden sm:block" />
               <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 animate-pulse sm:hidden" />
@@ -289,7 +285,7 @@ export default function Navbar() {
             </div>
           )}
 
-          {!isPending && isLoggedIn && (
+          {isLoggedIn && (
             <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Avatar className="w-8 h-8">
@@ -300,7 +296,7 @@ export default function Navbar() {
                 </Avatar>
                 <div className="text-xs">
                   <p className="font-semibold text-slate-900 dark:text-white">{user?.name}</p>
-                  <p className="text-slate-500 capitalize">{user?.role || "buyer"}</p>
+                  <p className="text-slate-500 capitalize">{resolveUserRole(user) || "user"}</p>
                 </div>
               </div>
               <button

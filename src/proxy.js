@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
+import { getCookieCache } from "better-auth/cookies";
+import { resolveUserRole, ROLE_NAV_ROUTES } from "@/lib/role-navigation";
 
-export function proxy(request) {
+const PROFILE_ROLE_ROUTES = [
+  { prefix: "/dashboard/admin/profile", role: "admin" },
+  { prefix: "/dashboard/seller/profile", role: "seller" },
+  { prefix: "/dashboard/buyer/profile", role: "buyer" },
+];
+
+export async function proxy(request) {
   const { pathname, search } = request.nextUrl;
 
   // Fast-path Stripe Checkout redirect from /dashboard/payment-success directly to
@@ -21,6 +29,31 @@ export function proxy(request) {
       const loginUrl = new URL("/auth/login", request.url);
       loginUrl.searchParams.set("redirect", `${pathname}${search}`);
       return NextResponse.redirect(loginUrl);
+    }
+
+    const matchedProfileRoute = PROFILE_ROLE_ROUTES.find(
+      ({ prefix }) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+
+    if (matchedProfileRoute) {
+      try {
+        const hasSecureCookie = request.cookies
+          .getAll()
+          .some((c) => c.name.startsWith("__Secure-better-auth.session_data"));
+        const cached = await getCookieCache(request, {
+          strategy: "jwt",
+          isSecure: hasSecureCookie,
+        });
+        const actualRole = resolveUserRole(cached?.user);
+        if (actualRole && actualRole !== matchedProfileRoute.role) {
+          return NextResponse.redirect(
+            new URL(ROLE_NAV_ROUTES[actualRole].dashboard, request.url),
+            307
+          );
+        }
+      } catch {
+        // Fall back to server-side page authorization check
+      }
     }
   }
 

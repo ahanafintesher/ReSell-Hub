@@ -53,14 +53,14 @@ export function BuyerDeleteOrderModal({ order, onSuccess }) {
       </Button>
       <AlertDialog.Backdrop>
         <AlertDialog.Container placement="center">
-          <AlertDialog.Dialog className="sm:max-w-[400px]">
+          <AlertDialog.Dialog className="sm:max-w-[400px] dark:bg-slate-900 dark:border dark:border-slate-800 dark:text-slate-100">
             <AlertDialog.CloseTrigger />
             <AlertDialog.Header>
               <AlertDialog.Icon status="danger" />
-              <AlertDialog.Heading>Cancel this order?</AlertDialog.Heading>
+              <AlertDialog.Heading className="dark:text-white">Cancel this order?</AlertDialog.Heading>
             </AlertDialog.Header>
             <AlertDialog.Body>
-              <p>
+              <p className="dark:text-slate-300">
                 Are you sure you want to cancel this order? The item will be
                 returned to the marketplace catalog, and this order will remain in
                 your history as cancelled.

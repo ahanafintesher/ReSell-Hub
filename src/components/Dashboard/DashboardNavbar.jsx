@@ -32,6 +32,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { getNavbarDropdownRoutes } from "@/lib/role-navigation";
 import { navMenu, NavContent } from "./DashboardSidebar";
 import ThemeToggle from "@/components/Theme/ThemeToggle";
 
@@ -59,6 +60,7 @@ export default function DashboardNavbar({ initialUser }) {
 
   const user = session?.user || initialUser;
   const role = user?.role || "buyer";
+  const roleRoutes = getNavbarDropdownRoutes(user);
   const menu = navMenu[role] || [];
   const displayName = user?.name || "Market User";
   const displayEmail = user?.email || "";
@@ -225,7 +227,7 @@ export default function DashboardNavbar({ initialUser }) {
                   {/* Profile */}
                   <DropdownItem
                     key="profile"
-                    onAction={() => router.push("/dashboard/buyer/profile")}
+                    onAction={() => router.push(roleRoutes.profile)}
                   >
                     <div className="flex items-center gap-2.5 text-xs py-0.5">
                       <User className="h-4 w-4 text-slate-400 dark:text-slate-400" />

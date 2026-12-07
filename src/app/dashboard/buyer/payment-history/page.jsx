@@ -38,11 +38,11 @@ const PaymentHistoryPage = () => {
   if (loading) {
     return (
       <div className="p-5">
-        <h1 className="text-2xl font-semibold text-gray-900">
+        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
           Payment History
         </h1>
 
-        <p className="mt-4 text-gray-500">
+        <p className="mt-4 text-gray-500 dark:text-slate-400">
           Loading payment history...
         </p>
       </div>
@@ -52,22 +52,22 @@ const PaymentHistoryPage = () => {
   return (
     <div className="p-5">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-gray-900">
+        <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
           Payment History
         </h1>
 
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
           View all your completed payments.
         </p>
       </div>
 
       {payments.length === 0 ? (
-        <div className="border border-gray-200 rounded-xl p-10 bg-white shadow-sm text-center">
-          <h2 className="text-lg font-medium text-gray-900">
+        <div className="border border-gray-200 dark:border-slate-800 rounded-xl p-10 bg-white dark:bg-[#131b2e] shadow-sm text-center transition-colors">
+          <h2 className="text-lg font-medium text-gray-900 dark:text-white">
             No payment history found
           </h2>
 
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-sm text-gray-500 dark:text-slate-400">
             Your completed payments will appear here.
           </p>
         </div>

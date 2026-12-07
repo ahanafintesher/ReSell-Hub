@@ -39,6 +39,7 @@ export const navMenu = {
     { icon: Package, label: "My Products", href: "/dashboard/seller/products/my-products" },
     { icon: ShoppingBag, label: "Manage Orders", href: "/dashboard/seller/orders" },
     { icon: ChartSpline, label: "Analytics", href: "/dashboard/seller/analytics" },
+    { icon: UserRound, label: "Profile", href: "/dashboard/seller/profile" },
     { icon: Settings, label: "Settings", href: "/dashboard/settings" },
   ],
   buyer: [
@@ -58,6 +59,7 @@ export const navMenu = {
     { icon: ShoppingBag, label: "Manage Orders", href: "/dashboard/admin/orders" },
     { icon: CreditCard, label: "Payments", href: "/dashboard/admin/payments" },
     { icon: ChartSpline, label: "Analytics", href: "/dashboard/admin/analytics" },
+    { icon: UserRound, label: "Profile", href: "/dashboard/admin/profile" },
     { icon: Settings, label: "Settings", href: "/dashboard/settings" },
   ],
 };

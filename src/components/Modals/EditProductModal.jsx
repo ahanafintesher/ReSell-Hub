@@ -136,19 +136,26 @@ export function EditProductModal({ product, onSuccess }) {
       </Button>
 
       <Modal.Backdrop>
-        <Modal.Container placement="center" size="lg">
-          <Modal.Dialog className="sm:max-w-[550px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl">
+        <Modal.Container
+          placement="center"
+          size="lg"
+          className="w-full sm:w-full p-3 sm:p-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        >
+          <Modal.Dialog className="w-full sm:max-w-[550px] max-h-full p-4 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl">
             {({ close }) => (
-              <form onSubmit={(e) => handleSubmit(e, close)}>
+              <form
+                onSubmit={(e) => handleSubmit(e, close)}
+                className="flex flex-col flex-1 min-h-0 overflow-hidden"
+              >
                 <Modal.CloseTrigger />
-                <Modal.Header className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <Modal.Heading className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <Pencil className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <Modal.Header className="shrink-0 border-b border-slate-100 dark:border-slate-800 pb-3 pr-10">
+                  <Modal.Heading className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Pencil className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     Edit Product Listing
                   </Modal.Heading>
                 </Modal.Header>
 
-                <Modal.Body className="py-4 space-y-4 max-h-[75vh] overflow-y-auto">
+                <Modal.Body className="mt-0 flex-1 min-h-0 overflow-y-auto overscroll-contain py-4 px-1 space-y-4">
                   {apiError && (
                     <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
                       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -311,27 +318,27 @@ export function EditProductModal({ product, onSuccess }) {
                   </div>
                 </Modal.Body>
 
-                <Modal.Footer className="border-t border-slate-100 dark:border-slate-800 pt-3 flex items-center justify-end gap-2">
+                <Modal.Footer className="shrink-0 mt-0 border-t border-slate-100 dark:border-slate-800 pt-3 pb-[env(safe-area-inset-bottom)] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
                   <Button
                     slot="close"
                     variant="tertiary"
                     disabled={isSubmitting}
-                    className="text-xs px-4 py-2"
+                    className="w-full sm:w-auto text-xs px-4 py-2.5 sm:py-2 rounded-xl text-slate-700 dark:text-slate-200"
                   >
                     Cancel
                   </Button>
                   <Button
                     type="submit"
-                    className="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-xs px-5 py-2 rounded-xl shadow-xs transition"
+                    className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-xs px-5 py-2.5 sm:py-2 rounded-xl shadow-xs transition"
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? (
-                      <span className="flex items-center gap-1.5">
+                      <span className="flex items-center justify-center gap-1.5">
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         Saving...
                       </span>
                     ) : (
-                      <span className="flex items-center gap-1.5">
+                      <span className="flex items-center justify-center gap-1.5">
                         <Save className="w-3.5 h-3.5" />
                         Save Changes
                       </span>

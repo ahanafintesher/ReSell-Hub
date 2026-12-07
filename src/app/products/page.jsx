@@ -28,7 +28,6 @@ export default async function ProductsPage({ searchParams }) {
       search,
       category,
       condition,
-      status: "available",
       minPrice,
       maxPrice,
       sort,

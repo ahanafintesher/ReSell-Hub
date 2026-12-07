@@ -3,7 +3,7 @@
 const baseUrl =
   process.env.RESELL_SERVER_URL ||
   process.env.NEXT_PUBLIC_RESELL_SERVER_URL ||
-  "http://localhost:5000";
+  "https://resellhub-server-brown.vercel.app";
 
 export const getAvgRating = async (productId) => {
   if (!productId) return { averageRating: 0, avarageRating: 0 };

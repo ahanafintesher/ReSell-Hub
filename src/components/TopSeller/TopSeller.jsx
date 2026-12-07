@@ -2,6 +2,7 @@
 import { motion } from "motion/react";
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   FaStar,
   FaCheckCircle,
@@ -345,20 +346,25 @@ function TrustedSellersShowcase() {
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.5 }}
         >
-          <p className="text-[#111827] mb-6 text-lg">
+          <p className="text-[#111827] dark:text-slate-200 mb-6 text-lg">
             Want to become a trusted seller?
           </p>
-          <motion.button
-            className="inline-flex items-center gap-2.5 px-8 py-4 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] text-white font-semibold text-lg shadow-[0_4px_20px_rgba(16,185,129,0.25)]"
+          <motion.div
+            className="inline-block rounded-xl"
             whileHover={{
               scale: 1.05,
               boxShadow: "0 8px 30px rgba(16,185,129,0.35)",
             }}
             whileTap={{ scale: 0.98 }}
           >
-            Apply Now
-            <FaArrowRight size={16} />
-          </motion.button>
+            <Link
+              href="/auth/register"
+              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] text-white font-semibold text-lg shadow-[0_4px_20px_rgba(16,185,129,0.25)]"
+            >
+              Apply Now
+              <FaArrowRight size={16} />
+            </Link>
+          </motion.div>
         </motion.div>
       </div>
     </section>

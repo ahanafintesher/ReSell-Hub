@@ -20,12 +20,10 @@ const CATEGORIES = [
 ];
 
 const CONDITIONS = [
-  "All Conditions",
-  "New",
-  "Like New",
-  "Used - Excellent",
-  "Used - Good",
-  "Used - Fair",
+  { id: "", label: "All Conditions" },
+  { id: "used", label: "Used" },
+  { id: "like-new", label: "Like New" },
+  { id: "refurbished", label: "Refurbished" },
 ];
 
 const SORT_OPTIONS = [
@@ -189,8 +187,8 @@ export default function ProductsFilters({
               className="w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/70 text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer"
             >
               {CONDITIONS.map((cond) => (
-                <option key={cond} value={cond === "All Conditions" ? "" : cond} className="dark:bg-slate-900 dark:text-slate-200">
-                  {cond}
+                <option key={cond.id || "all"} value={cond.id} className="dark:bg-slate-900 dark:text-slate-200">
+                  {cond.label}
                 </option>
               ))}
             </select>
@@ -285,7 +283,7 @@ export default function ProductsFilters({
             )}
             {currentCondition && currentCondition !== "all" && (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800/50">
-                Condition: {currentCondition}
+                Condition: {CONDITIONS.find((cond) => cond.id === currentCondition)?.label || currentCondition}
                 <button
                   onClick={() => updateFilters({ condition: "all" })}
                   className="hover:text-purple-950 dark:hover:text-purple-100 cursor-pointer"

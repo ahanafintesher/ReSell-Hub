@@ -27,6 +27,7 @@ import toast from "react-hot-toast";
 import { motion } from "motion/react";
 
 import { authClient } from "@/lib/auth-client";
+import { getNavbarDropdownRoutes } from "@/lib/role-navigation";
 import { useTheme } from "@/components/Theme/ThemeProvider";
 import ThemeToggle from "@/components/Theme/ThemeToggle";
 
@@ -155,6 +156,7 @@ export default function SettingsPage() {
   }
 
   const role = user?.role || "buyer";
+  const roleRoutes = getNavbarDropdownRoutes(user);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 space-y-8">
@@ -291,7 +293,7 @@ export default function SettingsPage() {
           </div>
 
           <Link
-            href="/dashboard/buyer/profile"
+            href={roleRoutes.profile}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
           >
             Open Full Profile Manager

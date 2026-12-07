@@ -97,18 +97,35 @@ const uploadImageToImgbb = async (imageFile) => {
   const formData = new FormData();
   formData.append("image", imageFile);
 
-  const res = await fetch(
-    `https://api.imgbb.com/1/upload?key=${apiKey}`,
-    {
-      method: "POST",
-      body: formData,
-    }
-  );
+  let res;
+  try {
+    res = await fetch(
+      `https://api.imgbb.com/1/upload?key=${apiKey}`,
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
+  } catch {
+    throw new Error(
+      "Unable to reach the ImgBB image upload service. ImgBB may be temporarily unavailable or blocked by your network."
+    );
+  }
 
-  const result = await res.json();
+  let result = null;
+  try {
+    result = await res.json();
+  } catch {
+    result = null;
+  }
 
-  if (!res.ok || !result.success) {
-    throw new Error(result.error?.message || "Image upload failed");
+  if (!res.ok || !result?.success || !result?.data?.display_url) {
+    throw new Error(
+      result?.error?.message ||
+        (res.status >= 500
+          ? `ImgBB image upload service is temporarily unavailable (HTTP ${res.status}). Please try again later.`
+          : "Image upload failed. Please try again.")
+    );
   }
 
   return result.data.display_url;
@@ -249,40 +266,40 @@ const handleClearImage = () => {
 };
 
   const inputClass =
-    "w-full bg-white border border-gray-300 hover:border-gray-400 focus:border-black rounded-lg h-12 px-3 text-sm text-gray-900 outline-none transition-all";
+    "w-full bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 hover:border-gray-400 dark:hover:border-slate-600 focus:border-black dark:focus:border-emerald-500 rounded-lg h-12 px-3 text-sm text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-400 outline-none transition-all";
 
   const textAreaClass =
-    "w-full bg-white border border-gray-300 hover:border-gray-400 focus:border-black rounded-lg p-3 text-sm text-gray-900 outline-none transition-all";
+    "w-full bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 hover:border-gray-400 dark:hover:border-slate-600 focus:border-black dark:focus:border-emerald-500 rounded-lg p-3 text-sm text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-400 outline-none transition-all";
 
   const triggerClasses =
-    "w-full flex items-center justify-between bg-white border border-gray-300 hover:border-gray-400 h-12 rounded-lg px-3 text-gray-900 transition-all";
+    "w-full flex items-center justify-between bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 hover:border-gray-400 dark:hover:border-slate-600 focus:border-black dark:focus:border-emerald-500 h-12 rounded-lg px-3 text-gray-900 dark:text-slate-100 transition-all";
 
   const popoverClasses =
-    "bg-white border border-gray-200 rounded-lg shadow-lg p-1";
+    "bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg shadow-lg dark:shadow-slate-950/70 p-1";
 
   const listItemClasses =
-    "p-2 rounded-md hover:bg-gray-100 cursor-pointer text-gray-800";
+    "p-2 rounded-md hover:bg-gray-100 dark:hover:bg-slate-800 data-[hovered=true]:bg-gray-100 dark:data-[hovered=true]:bg-slate-800 data-[selected=true]:bg-emerald-50 dark:data-[selected=true]:bg-emerald-950/50 data-[selected=true]:text-emerald-700 dark:data-[selected=true]:text-emerald-300 cursor-pointer text-gray-800 dark:text-slate-200 transition-colors";
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white py-10 px-4">
-      <div className="max-w-3xl mx-auto bg-white rounded-2xl border border-gray-200 p-8 shadow-lg">
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-[#0b0f19] dark:to-[#0f172a] py-10 px-4 transition-colors duration-200">
+      <div className="max-w-3xl mx-auto bg-white dark:bg-[#131b2e] rounded-2xl border border-gray-200 dark:border-slate-800 p-8 shadow-lg dark:shadow-slate-950/50 transition-colors">
         {/* Header */}
-        <div className="border-b border-gray-200 pb-6 mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">
+        <div className="border-b border-gray-200 dark:border-slate-800 pb-6 mb-6">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-slate-100">
             Add Product
           </h1>
 
-          <p className="text-gray-500 text-sm mt-2">
+          <p className="text-gray-500 dark:text-slate-400 text-sm mt-2">
             Create a new product listing for your marketplace.
           </p>
         </div>
 
         {/* Product Approval Workflow Notice */}
-        <div className="mb-8 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-xs sm:text-sm text-amber-900">
+        <div className="mb-8 rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/80 dark:bg-amber-950/30 p-4 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
           <p className="font-semibold flex items-center gap-1.5">
             <span>ℹ️</span> Listing Approval Workflow
           </p>
-          <p className="mt-1 text-amber-800 leading-relaxed">
+          <p className="mt-1 text-amber-800 dark:text-amber-300/90 leading-relaxed">
             All newly submitted products initially receive <strong>Pending</strong> status.
             Our administrative team reviews listings to ensure marketplace safety. Once approved,
             your listing will automatically become publicly visible and available for buyers to purchase.
@@ -296,7 +313,7 @@ const handleClearImage = () => {
           className="space-y-8"
         >
           <Fieldset className="space-y-6 w-full">
-            <legend className="text-lg font-semibold text-gray-800 border-b border-gray-200 w-full pb-2">
+            <legend className="text-lg font-semibold text-gray-800 dark:text-slate-100 border-b border-gray-200 dark:border-slate-800 w-full pb-2">
               Product Information
             </legend>
 
@@ -304,7 +321,7 @@ const handleClearImage = () => {
             <div className="flex flex-col gap-2 w-full">
               <label
                 htmlFor="product-image-input"
-                className="text-gray-700 text-sm font-medium"
+                className="text-gray-700 dark:text-slate-300 text-sm font-medium"
               >
                 Product Image
               </label>
@@ -316,33 +333,33 @@ const handleClearImage = () => {
                 type="file"
                 accept="image/*"
                 onChange={handleImageChange}
-                className={`w-full bg-white border rounded-lg py-2.5 px-3 text-sm text-gray-900 outline-none transition-all file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer ${
+                className={`w-full bg-white dark:bg-slate-900 border rounded-lg py-2.5 px-3 text-sm text-gray-900 dark:text-slate-100 outline-none transition-all file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 dark:file:bg-emerald-950/60 file:text-emerald-700 dark:file:text-emerald-300 hover:file:bg-emerald-100 dark:hover:file:bg-emerald-900/60 cursor-pointer ${
                   errors.image
-                    ? "border-rose-500"
-                    : "border-gray-300 hover:border-gray-400 focus:border-black"
+                    ? "border-rose-500 dark:border-rose-500"
+                    : "border-gray-300 dark:border-slate-700 hover:border-gray-400 dark:hover:border-slate-600 focus:border-black dark:focus:border-emerald-500"
                 }`}
               />
 
               {previewUrl && image && (
-                <div className="mt-2 flex items-center gap-4 rounded-xl border border-gray-200 bg-gray-50 p-3">
+                <div className="mt-2 flex items-center gap-4 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/70 p-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={previewUrl}
                     alt={image.name || "Selected product preview"}
-                    className="h-20 w-20 rounded-lg object-cover border border-gray-200 bg-white shrink-0"
+                    className="h-20 w-20 rounded-lg object-cover border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 shrink-0"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-gray-900 truncate">
+                    <p className="text-sm font-semibold text-gray-900 dark:text-slate-100 truncate">
                       {image.name}
                     </p>
-                    <p className="text-xs text-gray-500 mt-0.5">
+                    <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
                       {(image.size / 1024).toFixed(1)} KB
                     </p>
                     <div className="mt-2 flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 cursor-pointer"
                       >
                         <ImagePlus className="h-3.5 w-3.5" />
                         Change Image
@@ -350,7 +367,7 @@ const handleClearImage = () => {
                       <button
                         type="button"
                         onClick={handleClearImage}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer"
                       >
                         <X className="h-3.5 w-3.5" />
                         Remove
@@ -361,7 +378,7 @@ const handleClearImage = () => {
               )}
 
               {errors.image && (
-                <p className="text-xs text-rose-600" role="alert">
+                <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
                   {errors.image}
                 </p>
               )}
@@ -373,7 +390,7 @@ const handleClearImage = () => {
               isInvalid={!!errors.title}
               className="flex flex-col gap-2 w-full"
             >
-              <Label className="text-gray-700 text-sm font-medium">
+              <Label className="text-gray-700 dark:text-slate-300 text-sm font-medium">
                 Product Title
               </Label>
 
@@ -383,7 +400,7 @@ const handleClearImage = () => {
               />
 
               {errors.title && (
-                <FieldError className="text-xs text-danger">
+                <FieldError className="text-xs text-danger dark:text-rose-400">
                   {errors.title}
                 </FieldError>
               )}
@@ -395,7 +412,7 @@ const handleClearImage = () => {
               isInvalid={!!errors.description}
               className="flex flex-col gap-2 w-full"
             >
-              <Label className="text-gray-700 text-sm font-medium">
+              <Label className="text-gray-700 dark:text-slate-300 text-sm font-medium">
                 Description
               </Label>
 
@@ -406,7 +423,7 @@ const handleClearImage = () => {
               />
 
               {errors.description && (
-                <FieldError className="text-xs text-danger">
+                <FieldError className="text-xs text-danger dark:text-rose-400">
                   {errors.description}
                 </FieldError>
               )}
@@ -421,12 +438,12 @@ const handleClearImage = () => {
                 className="w-full"
               >
                 <div className="flex items-center justify-between mb-2">
-                  <Label className="text-gray-700 text-sm font-medium">
+                  <Label className="text-gray-700 dark:text-slate-300 text-sm font-medium">
                     Category
                   </Label>
                   {categoriesLoading && (
-                    <span className="text-xs text-slate-500 flex items-center gap-1">
-                      <RefreshCw className="h-3 w-3 animate-spin text-emerald-600" />
+                    <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                      <RefreshCw className="h-3 w-3 animate-spin text-emerald-600 dark:text-emerald-400" />
                       Loading backend categories...
                     </span>
                   )}
@@ -464,18 +481,18 @@ const handleClearImage = () => {
               </Select>
 
               {errors.category && (
-                <FieldError className="text-xs text-danger">
+                <FieldError className="text-xs text-danger dark:text-rose-400">
                   {errors.category}
                 </FieldError>
               )}
 
               {categoriesError && (
-                <div className="mt-1 flex items-center justify-between p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
+                <div className="mt-1 flex items-center justify-between p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300">
                   <span>{categoriesError}</span>
                   <button
                     type="button"
                     onClick={fetchCategories}
-                    className="underline font-semibold hover:text-rose-900 ml-2 cursor-pointer flex items-center gap-1"
+                    className="underline font-semibold hover:text-rose-900 dark:hover:text-rose-200 ml-2 cursor-pointer flex items-center gap-1"
                   >
                     <RefreshCw className="h-3 w-3" /> Retry
                   </button>
@@ -489,7 +506,7 @@ const handleClearImage = () => {
               isInvalid={!!errors.condition}
               className="w-full"
             >
-              <Label className="text-gray-700 text-sm font-medium mb-2 block">
+              <Label className="text-gray-700 dark:text-slate-300 text-sm font-medium mb-2 block">
                 Product Condition
               </Label>
 
@@ -527,7 +544,7 @@ const handleClearImage = () => {
               </Select.Popover>
             </Select>
             {errors.condition && (
-              <p className="text-xs text-rose-600 -mt-4" role="alert">
+              <p className="text-xs text-rose-600 dark:text-rose-400 -mt-4" role="alert">
                 {errors.condition}
               </p>
             )}
@@ -539,7 +556,7 @@ const handleClearImage = () => {
                 isInvalid={!!errors.price}
                 className="flex flex-col gap-2"
               >
-                <Label className="text-gray-700 text-sm font-medium">
+                <Label className="text-gray-700 dark:text-slate-300 text-sm font-medium">
                   Price
                 </Label>
 
@@ -550,7 +567,7 @@ const handleClearImage = () => {
                 />
 
                 {errors.price && (
-                  <FieldError className="text-xs text-danger">
+                  <FieldError className="text-xs text-danger dark:text-rose-400">
                     {errors.price}
                   </FieldError>
                 )}
@@ -561,7 +578,7 @@ const handleClearImage = () => {
                 isInvalid={!!errors.stock}
                 className="flex flex-col gap-2"
               >
-                <Label className="text-gray-700 text-sm font-medium">
+                <Label className="text-gray-700 dark:text-slate-300 text-sm font-medium">
                   Stock Quantity
                 </Label>
 
@@ -572,7 +589,7 @@ const handleClearImage = () => {
                 />
 
                 {errors.stock && (
-                  <FieldError className="text-xs text-danger">
+                  <FieldError className="text-xs text-danger dark:text-rose-400">
                     {errors.stock}
                   </FieldError>
                 )}
@@ -581,7 +598,7 @@ const handleClearImage = () => {
           </Fieldset>
 
           {/* Footer */}
-          <div className="flex justify-end pt-6 border-t border-gray-200 w-full">
+          <div className="flex justify-end pt-6 border-t border-gray-200 dark:border-slate-800 w-full">
             <Button
               type="submit"
               color="primary"

@@ -4,7 +4,7 @@ const getBaseUrl = () => {
   return (
     process.env.RESELL_SERVER_URL ||
     process.env.NEXT_PUBLIC_RESELL_SERVER_URL ||
-    "http://localhost:5000"
+    "https://resellhub-server-brown.vercel.app"
   ).replace(/\/$/, "");
 };
 
